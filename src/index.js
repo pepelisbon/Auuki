@@ -18,7 +18,7 @@ function startServiceWorker() {
             );
 
             console.log(`SW: register success.`);
-            console.log('Cache Version: Flux-v003');
+            console.log('Cache Version: Flux-v018');
         } catch(err) {
             console.log(`SW: register error: `, err);
         }
@@ -42,4 +42,3 @@ export {
     start,
     stop,
 };
-

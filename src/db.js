@@ -1,5 +1,6 @@
 import { xf, exists, equals } from './functions.js';
 import { models } from './models/models.js';
+import config from './models/config.js';
 import { Sound } from './sound.js';
 import { idb } from './storage/idb.js';
 import { ControlMode, } from './ble/enums.js';
@@ -106,7 +107,7 @@ let db = {
     antDeviceId: {},
 
     // Services
-    services: {strava: false, intervals: false, trainingPeaks: false},
+    services: {intervals: false, },
     account: {identifier: ''},
 };
 
@@ -451,7 +452,11 @@ xf.reg('app:start', async function(_, db) {
     const sound = Sound({volume: db.volume});
     sound.start();
 
-    models.api.start();
+    if(!config.get().BACKEND_DISABLED) {
+        models.api.start();
+    } else {
+        console.log(':api :disabled :skipping api.start');
+    }
     // TODO: remove
     // xf.dispatch(`ui:page-set`, 'workouts');
 
@@ -470,7 +475,7 @@ function start () {
     //     xf.dispatch('cadence', 80);
     //     xf.dispatch('heartRate', 140 + (Math.random() * 10));
     //     xf.dispatch('smo2', 71.17); // + (Math.random() * 10));
-    //     xf.dispatch('thb', 11.14); // + (Math.random() / 2));
+    //     xf.dispatch('hbdiff', 11.14); // + (Math.random() / 2));
     //     xf.dispatch('coreBodyTemperature', 38.12);
     //     xf.dispatch('skinTemperature', 38.47);
     // }, 1000);

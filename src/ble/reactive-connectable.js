@@ -8,7 +8,12 @@ function ReactiveConnectable(args = {}) {
     // config
     const deviceType = args.deviceType ?? Device.generic;
     const filter = args.filter ?? webBle.filters.generic();
-    const identifier = `ble:${deviceType}`;
+    const identifier = args.identifier ?? `ble:${deviceType}`;
+    const channel = args.channel ?? (identifier === 'ble:smo2-humon' ? 'B' : '');
+    const isSecondary = equals(channel, 'B');
+
+    const smo2Key = isSecondary ? 'smo2B' : 'smo2';
+    const thbKey  = isSecondary ? 'thbB'  : 'thb';
 
     const connectable = Connectable({
         filter,
@@ -56,12 +61,19 @@ function ReactiveConnectable(args = {}) {
         if(models.sources.isSource('heartRate', getIdentifier())) {
             xf.dispatch(`heartRate`, 0);
         }
-        if(models.sources.isSource('smo2', getIdentifier())) {
-            xf.dispatch(`smo2`, 0);
+
+        if(isSecondary) {
+            xf.dispatch(smo2Key, 0);
+            xf.dispatch(thbKey, 0);
+        } else {
+            if(models.sources.isSource('smo2', getIdentifier())) {
+                xf.dispatch(`smo2`, 0);
+            }
+            if(models.sources.isSource('thb', getIdentifier())) {
+                xf.dispatch(`thb`, 0);
+            }
         }
-        if(models.sources.isSource('thb', getIdentifier())) {
-            xf.dispatch(`thb`, 0);
-        }
+
         if(models.sources.isSource('coreBodyTemperature', getIdentifier())) {
             xf.dispatch(`coreBodyTemperature`, 0);
             xf.dispatch(`skinTemperature`, 0);
@@ -99,11 +111,14 @@ function ReactiveConnectable(args = {}) {
         }
 
         if('currentSaturatedHemoglobin' in data) {
-            xf.dispatch(`smo2`, data.currentSaturatedHemoglobin);
+            xf.dispatch(smo2Key, data.currentSaturatedHemoglobin);
+
+            // TEMP DEBUG: verify raw THb vs g/dL (remove after verification)
+            //             print.log(`ble: rx: smo2=${data.currentSaturatedHemoglobin.toFixed(1)} thbRaw=${(data.totalHemoglobinSaturation * 10).toFixed(1)} thb=${data.totalHemoglobinSaturation.toFixed(2)}`);
         }
 
         if('totalHemoglobinSaturation' in data) {
-            xf.dispatch(`thb`, data.totalHemoglobinSaturation);
+            xf.dispatch(thbKey, data.totalHemoglobinSaturation);
         }
 
         if('coreBodyTemperature' in data) {
@@ -192,4 +207,3 @@ function ReactiveConnectable(args = {}) {
 }
 
 export default ReactiveConnectable;
-

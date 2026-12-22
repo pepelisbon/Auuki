@@ -195,7 +195,7 @@ class WorkoutGraph extends HTMLElement {
         }
     }
     onMouseOut(e) {
-        this.dom.info.style.display = 'none';
+        if(this.dom.info && this.dom.info.style) this.dom.info.style.display = 'none';
     }
     onWorkout(value) {
         this.workout = value; // this.workout = Object.assign({}, value);

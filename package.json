@@ -15,9 +15,10 @@
         "@babel/plugin-transform-modules-commonjs": "^7.29.7",
         "@parcel/packager-raw-url": "^2.16.4",
         "@parcel/transformer-webmanifest": "^2.16.4",
-        "babel-jest": "^30.5.2",
+        "babel-jest": "^25.0.0",
+        "buffer": "^6.0.3",
         "fake-indexeddb": "^6.2.6",
-        "jest": "^30.5.2",
+        "jest": "^30.4.2",
         "jest-environment-jsdom": "^30.5.2",
         "parcel": "^2.16.4",
         "process": "^0.11.10"
@@ -28,5 +29,8 @@
         "lmdb": false,
         "msgpackr-extract": false,
         "unrs-resolver": false
+    },
+    "overrides": {
+        "@lezer/lr": "1.4.13"
     }
 }

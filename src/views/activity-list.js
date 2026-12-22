@@ -1,3 +1,4 @@
+import { isBackendDisabled } from '../models/backend-mode.js';
 import { xf, formatDate, escapeHtml, } from '../functions.js';
 import { models } from '../models/models.js';
 import { formatTime, } from '../utils.js';
@@ -61,7 +62,6 @@ class ActivityList extends HTMLElement {
         const id = escapeHtml(this.id(data));
         const name = escapeHtml(this.name(data));
         const intervalsStatus = escapeHtml(status.intervals ?? 'none');
-        const stravaStatus = escapeHtml(status.strava ?? 'none');
         const trainingPeaksStatus = escapeHtml(status.trainingPeaks ?? 'none');
 
         return `
@@ -109,20 +109,18 @@ class ActivityList extends HTMLElement {
 
                                     <view-action
                                         class="activity--action"
-                                        action=":strava:upload"
+                                        action=":noop:upload"
                                         topic=":activity:${id}">
-                                        <svg class="activity--icon strava--icon" width="24" height="24">
-                                            <use href="#icon--strava" />
-                                        </svg>
-                                        <div class="connection-icon-switch--indicator ${stravaStatus} strava"></div>
+                                        
+                                        
                                     </view-action>
                                     <!--
                                     <view-action
                                         class="activity--action"
-                                        action=":trainingPeaks:upload"
+                                        action=":noop:upload"
                                         topic=":activity:${id}">
                                         <div class="tp-logo--icon">TP</div>
-                                        <div class="connection-icon-switch--indicator ${trainingPeaksStatus} tp"></div>
+                                        
                                     -->
                                     </view-action>
                                     <view-action
@@ -166,8 +164,6 @@ class ActivityItem extends HTMLElement {
         const self = this;
         this.abortController = new AbortController();
         this.signal = { signal: self.abortController.signal };
-
-        this.$indicatorStrava = this.querySelector(`.connection-icon-switch--indicator.strava`);
         this.$indicatorIntervals = this.querySelector(`.connection-icon-switch--indicator.intervals`);
 
         this.$indicatorTP = this.querySelector(`.connection-icon-switch--indicator.tp`);
@@ -179,6 +175,8 @@ class ActivityItem extends HTMLElement {
         this.abortController.abort();
     }
     onAction(action) {
+        /* NO_BACKEND_ACTIVITY */
+
         console.log(action, this.id);
 
         if(action === ':options') {
@@ -200,9 +198,9 @@ class ActivityItem extends HTMLElement {
             models.activity.download(this.id);
             return;
         }
-        if(action === ':strava:upload') {
-            models.activity.upload('strava', this.id);
-            this.onLoading(this.$indicatorStrava);
+        if(action === ':noop:upload') {
+            
+            
             return;
         }
         if(action === ':intervals:upload') {
@@ -210,17 +208,17 @@ class ActivityItem extends HTMLElement {
             this.onLoading(this.$indicatorIntervals);
             return;
         }
-        if(action === ':trainingPeaks:upload') {
+        if(action === ':noop:upload') {
             models.activity.upload('trainingPeaks', this.id);
             this.onLoading(this.$indicatorTP);
             return;
         }
 
-        if(action === ':strava:upload:success') {
-            this.onSuccess(this.$indicatorStrava);
+        if(action === ':noop:upload:success') {
+            
         }
-        if(action === ':strava:upload:fail') {
-            this.onFail(this.$indicatorStrava);
+        if(action === ':noop:upload:fail') {
+            
         }
         if(action === ':intervals:upload:success') {
             this.onSuccess(this.$indicatorIntervals);
@@ -228,10 +226,10 @@ class ActivityItem extends HTMLElement {
         if(action === ':intervals:upload:fail') {
             this.onFail(this.$indicatorIntervals);
         }
-        if(action === ':trainingPeaks:upload:success') {
+        if(action === ':noop:upload:success') {
             this.onSuccess(this.$indicatorTP);
         }
-        if(action === ':trainingPeaks:upload:fail') {
+        if(action === ':noop:upload:fail') {
             this.onFail(this.$indicatorTP);
         }
     }

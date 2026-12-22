@@ -75,6 +75,7 @@ function IDB(args = {}) {
     }
 
     function createStore(name, keyPath = 'id') {
+        if(db.objectStoreNames.contains(name)) return;
         if (!db.objectStoreNames.contains(name)) {
             db.createObjectStore(name, {keyPath: keyPath});
             console.log(`:idb :create-store '${name}'`);

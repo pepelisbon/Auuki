@@ -1,4 +1,4 @@
-const cacheName = 'Flux-v008';
+const cacheName = 'Flux-v023';
 const resources = [
     './',
     'index.html',
@@ -65,8 +65,14 @@ const resources = [
     'ble/hrs/heartRateMeasurement.js',
     'ble/hrs/hrs.js',
 
+    'ble/humon/humon.js',
+    'ble/humon/smo2.js',
+
     'ble/moxy/moxy.js',
     'ble/moxy/smo2.js',
+	
+	'ble/trainred/trainred.js',
+    'ble/trainred/smo2.js',
 
     'ble/obc/controls.js',
     'ble/obc/obc.js',
@@ -86,12 +92,9 @@ const resources = [
     'ble/devices.js',
     'ble/enums.js',
     'ble/reactive-connectable.js',
-    'ble/reactive-connectable.js',
     'ble/service.js',
     'ble/userData.js',
     'ble/web-ble.js',
-
-    // 'css/flux.css',
 
     'fit/common.js',
     'fit/crc.js',
@@ -117,8 +120,6 @@ const resources = [
     'models/enums.js',
     'models/intervals.js',
     'models/models.js',
-    'models/strava.js',
-    'models/training-peaks.js',
 
     'storage/idb.js',
     'storage/local-storage.js',
@@ -162,13 +163,11 @@ const resources = [
 
 self.addEventListener('install', e => {
     console.log('SW: Install.');
-
     e.waitUntil(caches.open(cacheName).then((cache) => cache.addAll(resources)));
 });
 
 self.addEventListener('activate', e => {
     console.log('SW: Activate.');
-
     e.waitUntil(
         caches.keys().then((keyList) => {
                 Promise.all(keyList.map((key) => {
@@ -181,11 +180,9 @@ self.addEventListener('activate', e => {
 });
 
 self.addEventListener('fetch', e => {
-    // The path only
     const path = new URL(e.request.url).pathname;
     console.log(`SW: fetch: `, path);
 
-    // Cache falling back to the Network
     e.respondWith(
         caches.match(e.request)
             .then(cachedResource => {
@@ -194,10 +191,4 @@ self.addEventListener('fetch', e => {
                 }
                 return fetch(e.request);
             }));
-
-    // Network falling back to the Cache
-    // e.respondWith(
-    //     fetch(e.request).catch(function() {
-    //         return caches.match(e.request);
-    //     }));
 });

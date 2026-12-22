@@ -23,9 +23,21 @@ const powerMeter = ReactiveConnectable({
     filter: webBle.filters.powerMeter(),
 });
 
+// Primary SmO2 connectable (channel ''):
+// filter matches both Moxy and Humon UUIDs so the existing SMO2 SENSOR button works for either.
 const moxy = ReactiveConnectable({
     deviceType: Device.smo2,
     filter: webBle.filters.smo2(),
+    identifier: 'ble:smo2',
+});
+
+// Secondary SmO2 connectable (channel 'B'):
+// filter matches Humon only; dispatches to smo2B / thbB when used.
+const humon = ReactiveConnectable({
+    deviceType: Device.smo2,
+    filter: webBle.filters.humon(),
+    identifier: 'ble:smo2-humon',
+    channel: 'B',
 });
 
 const coreTemp = ReactiveConnectable({
@@ -38,10 +50,13 @@ const openBikeControl = ReactiveConnectable({
     filter: webBle.filters.openBikeControl(),
 });
 
-// export {
-//     controllabe,
-//     heartRateMonitor,
-//     powerMeter,
-//     speedCadenceSensor,
-// };
-
+export {
+    controllable,
+    speedCadenceSensor,
+    heartRateMonitor,
+    powerMeter,
+    moxy,
+    humon,
+    coreTemp,
+    openBikeControl,
+};

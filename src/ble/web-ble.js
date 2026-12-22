@@ -10,6 +10,8 @@ const services = {
     wahooFitnessMachine: 'a026ee0b-0a7d-4ab3-97fa-f1500f9feb8b',
     raceController:      '00000001-19ca-4651-86e5-fa29dcdd09d1',
     smo2:                '6404d801-4cb9-11e8-b566-0800200c9a66',
+    humon:               '0000f00d-1212-efde-1523-785fef13d123',
+    trainRed:            '00002200-d578-4741-9b5b-7c64e958cfc6',
     coreTemp:            '00002100-5b1e-4347-b07c-97b514dae121',
     openBikeControl:     'd273f680-d548-419d-b9d1-fa0472345229',
 };
@@ -63,6 +65,15 @@ const characteristics = {
     smo2DeviceControl:             '6404d810-4cb9-11e8-b566-0800200c9a66',
     smo2ControlPoint:              '6404d811-4cd9-11e8-b566-0800200c9a66',
 
+    // SmO2 Humon Hex
+    humonCalculated:               '0000deef-1212-efde-1523-785fef13d123',
+    humonRaw:                      '0000beef-1212-efde-1523-785fef13d123',
+    humonState:                    '0000abc0-1212-efde-1523-785fef13d123',
+    humonCommand:                  '0000abcd-1212-efde-1523-785fef13d123',
+
+    // SmO2 Train.Red FYER
+    trainRedNirs:                  '00002201-d578-4741-9b5b-7c64e958cfc6',
+
     // CoreTemp
     coreBodyTemp:                  '00002101-5b1e-4347-b07c-97b514dae121',
     corePrivate:                   '00004200-f366-40b2-ac37-70cce0aa83b1',
@@ -114,10 +125,23 @@ function Filters() {
         };
     }
 
+    // Primary SmO2 filter: Moxy + Humon Hex + Train.Red FYER
     function smo2() {
         return {
-            filters: [{services: [uuids.smo2]}],
-            optionalServices: [uuids.battery]
+            filters: [
+                { services: [uuids.smo2] },
+                { services: [uuids.humon] },
+                { services: [uuids.trainRed] },
+            ],
+            optionalServices: [uuids.battery],
+        };
+    }
+
+    // Dedicated Humon filter
+    function humon() {
+        return {
+            filters: [{ services: [uuids.humon] }],
+            optionalServices: [uuids.battery],
         };
     }
 
@@ -151,7 +175,6 @@ function Filters() {
             }
             return acc;
         }, []);
-        // NOTE: guard against empty exclusion filter, they cause an error
         exclusionFilters = empty(exclusionFilters) ? undefined : exclusionFilters;
 
         return {
@@ -163,6 +186,8 @@ function Filters() {
                 {services: [uuids.speedCadence]},
                 {services: [uuids.raceController]},
                 {services: [uuids.smo2]},
+                {services: [uuids.humon]},
+                {services: [uuids.trainRed]},
                 {services: [uuids.heartRate]},
                 {services: [uuids.coreTemp]},
                 {services: [uuids.openBikeControl]},
@@ -177,6 +202,7 @@ function Filters() {
         heartRateMonitor,
         powerMeter,
         smo2,
+        humon,
         coreTemp,
         openBikeControl,
         all,
@@ -188,14 +214,6 @@ function WebBLE() {
     const filters = Filters();
 
     function isAvailable() {
-        // TODO: comment when not working on the iOS connect functionality.
-        // This allows the iOS connection to show up in Chrome not just Safari
-        // if(dev) {
-        //     console.warn(`BLE Bridge mode ACTIVE!`);
-        //     console.warn(`app will use BLE Bridge connection ONLY!`);
-        //     return false;
-        // }
-        // END comment
         if(exists(navigator)) {
             return 'bluetooth' in navigator;
         }
@@ -203,7 +221,8 @@ function WebBLE() {
     }
 
     function uuidToName(uuid) {
-        return Object.entries(uuids).find(kv => kv[1] === uuid)[0];
+        const entry = Object.entries(uuids).find(kv => kv[1] === uuid);
+        return entry ? entry[0] : undefined;
     }
 
     return Object.freeze({
@@ -219,4 +238,3 @@ export {
     webBle,
     uuids,
 };
-

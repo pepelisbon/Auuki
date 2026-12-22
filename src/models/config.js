@@ -1,6 +1,6 @@
+import { isBackendDisabled } from './backend-mode.js';
 
 class Config {
-    #defaultStravaClientId = 0;
     #defaultIntervalsClientId = 0;
     #defaultTrainingPeaksClientId = 0;
 
@@ -12,13 +12,11 @@ class Config {
             PWA_URI: window.location.origin ?? "https://auuki.com", // live
             API_URI: "https://api.auuki.com", // live
             TURNSTILE_SITE_KEY: '0x4AAAAAAA2IUz1CU0EU3E-O', // live
-            STRAVA_CLIENT_ID: this.defaultStravaClientId,
             INTERVALS_CLIENT_ID: this.defaultIntervalsClientId,
             TRAINING_PEAKS_CLIENT_ID: this.defaultTrainingPeaksClientId,
         };
     }
     setServices(args = {}) {
-        this.env.STRAVA_CLIENT_ID = args.strava ?? this.defaultStravaClientId;
         this.env.INTERVALS_CLIENT_ID = args.intervals ?? this.defaultIntervalsClientId;
         this.env.TRAINING_PEAKS_CLIENT_ID = args.trainingPeaks ?? this.defaultTrainingPeaksClientId;
     }
@@ -29,4 +27,19 @@ class Config {
 
 const config = new Config();
 
-export default config;
+
+// Dynamic BACKEND_DISABLED override
+const __backendProxy = new Proxy(config, {
+    get(target, prop, receiver) {
+        if (prop === 'get') {
+            return function(...args) {
+                const c = target.get ? target.get(...args) : {};
+                return { ...(c || {}), BACKEND_DISABLED: isBackendDisabled() };
+            };
+        }
+        const v = Reflect.get(target, prop, receiver);
+        return typeof v === 'function' ? v.bind(target) : v;
+    }
+});
+
+export default __backendProxy;

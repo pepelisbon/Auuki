@@ -1,16 +1,26 @@
+import { isBackendDisabled } from './backend-mode.js';
 import { exists, equals, xf, print, } from '../functions.js';
 import { OAuthService, DialogMsg, stateParam, } from './enums.js';
 import { uuid } from '../storage/uuid.js';
 import config from './config.js';
-import strava from './strava.js';
 import intervals from './intervals.js';
-import trainingPeaks from './training-peaks.js';
 import auth from './auth.js';
 
 function API() {
     const router = Router();
 
     async function start() {
+        if (isBackendDisabled()) {
+            try {
+                if (typeof intervals !== 'undefined' && intervals && intervals.start) {
+                    intervals.start();
+                }
+            } catch (e) {
+                console.warn(':api :intervals start error', e);
+            }
+            return;
+        }
+
         router.start();
     }
 
@@ -19,9 +29,7 @@ function API() {
 
     return Object.freeze({
         auth,
-        strava,
         intervals,
-        trainingPeaks,
         start,
         stop,
     });
@@ -51,9 +59,8 @@ function Router(args = {}) {
         if(hasParams(params)) {
             await onQueryParams(params);
         } else {
-            // TODO: remove
-            // get list of planned events once per period
-            if(status.intervals) {
+            if(status && status.intervals) {
+                // planned events loading handled elsewhere
             }
         }
         return;
@@ -73,12 +80,11 @@ function Router(args = {}) {
     }
 
     async function onQueryParams(params) {
-        // strava params
         const state  = params.get('state');
         const code   = params.get('code');
         const scope  = params.get('scope');
         const error  = params.get('error');
-        // switch
+
         if(error) {
             console.error(`:api :param :error `, error);
             clearParams();
@@ -93,14 +99,8 @@ function Router(args = {}) {
             const { service } = stateParam.decode(state);
             console.log(`:api :onQueryParams service: ${service}`);
 
-            if(equals(service, OAuthService.strava)) {
-                await strava.paramsHandler({state, code, scope});
-            }
             if(equals(service, OAuthService.intervals)) {
                 await intervals.paramsHandler({state, code, scope});
-            }
-            if(equals(service, OAuthService.trainingPeaks)) {
-                await trainingPeaks.paramsHandler({state, code, scope});
             }
             return true;
         }

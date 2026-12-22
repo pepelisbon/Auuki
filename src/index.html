@@ -18,7 +18,22 @@
         <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
         <link href="css/flux.css" rel="stylesheet"/>
         <link rel="manifest" href="./manifest.webmanifest">
-    </head>
+    
+<style id="no-backend-css">
+/* NO_BACKEND_CSS */
+
+button[title*="TrainingPeaks"] {
+    display: none !important;
+}
+</style>
+
+
+
+
+
+
+
+</head>
 
     <body id="theme" class="dark-theme">
         <div class="wrapper">
@@ -538,7 +553,7 @@
                             <div class="lap--header--item">Cadence</div>
                             <div class="lap--header--item">HR</div>
                             <div class="lap--header--item">SmO2</div>
-                            <div class="lap--header--item">THb</div>
+                            <div class="lap--header--item">Thb</div>
                             <div class="lap--header--item">Core</div>
                             <div class="lap--header--item">Skin</div>
                         </div>
@@ -660,6 +675,22 @@
                     <!-- auth -->
                     <div class="auth">
                         <auth-forms>
+                            <!-- Developer Mode UI (shown when BACKEND_DISABLED is true) -->
+                            <div id="dev-mode--forms" class="dev-mode-forms">
+                                <h2 class="form--header">Developer Mode</h2>
+                                <p class="dev-mode--description">
+                                    Backend is disabled. Configure your Intervals.icu developer API key below.
+                                </p>
+                                <div class="form--group">
+                                    <label for="auth-intervals-dev-key" class="form--label">Intervals.icu Dev Key</label>
+                                    <input id="auth-intervals-dev-key" class="input" type="text" placeholder="paste developer key here" />
+                                </div>
+                                <div class="form--submit--section">
+                                    <button id="auth-intervals-save-btn" class="btn">Save Settings</button>
+                                    <button id="auth-intervals-clear-btn" class="btn">Clear</button>
+                                </div>
+                            </div>
+
                             <div id="password--forms" class="active">
                                 <form id="register--form" class="register--form">
                                     <h2 class="form--header">Register</h2>
@@ -889,24 +920,7 @@
                                      </view-action>
                                      </div>
                                      </div> -->
-                                <div class="list--row--outer strava">
-                                    <div class="list--row--inner app-connection logo">
-                                        <!-- <img class="app-connection--logo"
-                                             alt=""
-                                             src="./images/connections/btn_strava_connectwith_orange.svg" /> -->
-                                        <img class="app-connection--logo"
-                                             alt=""
-                                             src="./images/connections/powered-by-strava-logo.svg" />
-                                        <view-action action=":strava:switch"
-                                                     topic=":oauth">
-                                            <div
-                                                id="strava--connect--button"
-                                                class="app-connection--button">
-                                                Connect
-                                            </div>
-                                        </view-action>
-                                    </div>
-                                </div>
+                                
 
 
 
@@ -946,6 +960,7 @@
 
                 <!-- settings--sub-tab -->
                 <div id="view--settings-settings" class="sub-tab active">
+                <backend-mode-toggle></backend-mode-toggle>
                     <div class="settings-tiles--cont">
                         <div id="ftp-settings" class="settings-tile">
                             <label for="ftp-value" class="settings-tile--label">FTP</label>
@@ -1325,7 +1340,7 @@
                         <div class="device-card--cont">
                             <div class="device-card--header">
                                 <div></div>
-                                <div class="device-card--header--label">Moxy</div>
+                                <div class="device-card--header--label">SMO2 Sensor</div>
                                 <battery-level for="ble:smo2">
                                     <div class="battery--level"></div>
                                 </battery-level>
@@ -1362,7 +1377,7 @@
                                         <source-switch class="source-switch"
                                                        for="thb"
                                                        use="ble:smo2">
-                                            <h3 class="device-card--tile--header">THb</h3>
+                                            <h3 class="device-card--tile--header">Thb</h3>
                                             <thb-value class="data-view device-card--tile--value">--</thb-value>
                                             <svg class="toggle--button">
                                                 <use class="on" href="#icon--toggle--on"></use>
@@ -1557,7 +1572,7 @@
                             </div>
                         </div>
                     </div> <!-- END Options -->
-
+                    
                     <!-- about -->
                     <div id="about">
                         <h2 class="page--heading">About</h2>
@@ -1743,10 +1758,7 @@
                 <path d="M17.71 7.71L12 2h-1v7.59L6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 11 14.41V22h1l5.71-5.71-4.3-4.29 4.3-4.29zM13 5.83l1.88 1.88L13 9.59V5.83zm1.88 10.46L13 18.17v-3.76l1.88 1.88z"/>
             </symbol>
 
-            <symbol id="icon--strava" viewBox="0 0 64 64">
-                <path d="M41.03 47.852l-5.572-10.976h-8.172L41.03 64l13.736-27.124h-8.18" fill="#f9b797"/>
-                <path d="M27.898 21.944l7.564 14.928h11.124L27.898 0 9.234 36.876H20.35" fill="#f05222"/>
-            </symbol>
+            
             <symbol id="icon--intervals" viewBox="0 0 163.28571 163.28572" >
                 <g transform="translate(-22.678572,-31.75)">
                     <rect
@@ -1797,6 +1809,7 @@
                 <path d="M240-160h480v-400H240v400Zm240-120q33 0 56.5-23.5T560-360q0-33-23.5-56.5T480-440q-33 0-56.5 23.5T400-360q0 33 23.5 56.5T480-280ZM240-160v-400 400Zm0 80q-33 0-56.5-23.5T160-160v-400q0-33 23.5-56.5T240-640h280v-80q0-83 58.5-141.5T720-920q83 0 141.5 58.5T920-720h-80q0-50-35-85t-85-35q-50 0-85 35t-35 85v80h120q33 0 56.5 23.5T800-560v400q0 33-23.5 56.5T720-80H240Z"/>
             </symbol>
         </svg>
-    </body>
+    <dev-mode-forms></dev-mode-forms>
+</body>
     <script type="module" src="index.js"></script>
 </html>

@@ -1,3 +1,4 @@
+import { isBackendDisabled, setBackendDisabled } from '../models/backend-mode.js';
 import { xf, exists, existance, validate, equals, isNumber, last, empty, avg, toFixed, formatDate, } from '../functions.js';
 import { formatTime } from '../utils.js';
 import { models } from '../models/models.js';
@@ -9,17 +10,6 @@ import { DialogMsg } from '../models/enums.js';
 //
 // Usage:
 // <data-view id="count-value" prop="db:count">--</data-view>
-//
-// Template Method:
-// overwrite methods to augment the general logic
-//
-// getDefaults() -> setup default and fallback values
-// config()      -> work with attributes and props here
-// subs()        -> subscribe to events or db
-// unsubs()      -> executes after abort signal
-// getValue()    -> getter for the value for state from a complex prop say an object or array
-// onUpdate()    -> determine the rules for state update that will trigger rendering
-// transform()   -> apply transforming functions to state just before rendering
 //
 class DataView extends HTMLElement {
     constructor() {
@@ -489,18 +479,7 @@ class SmO2Value extends DataView {
     subs() {
         xf.sub(`${this.prop}`, this.onUpdate.bind(this), this.signal);
     }
-
-    // this.style = 'color: #2A5F97';
-    // this.style = 'color: #278B65';
-    // this.style = 'color: #D72A1C';
     transform(state) {
-        // if(state < models.smo2.zones.one) {
-        //     this.style = 'color: #328AFF';
-        // } else if(state < models.smo2.zones.two) {
-        //     this.style = 'color: #56C057';
-        // } else {
-        //     this.style = 'color: #FE340B';
-        // }
         this.style = 'color: #56C057';
         return toFixed(state, 1);
     }
@@ -603,7 +582,6 @@ class WorkoutTextEvent extends DataView {
 }
 
 customElements.define('workout-text-event', WorkoutTextEvent);
-
 
 
 class WorkoutName extends DataView {
@@ -715,7 +693,6 @@ class ZStack extends HTMLElement {
     }
     onSources(value) {
         const index = parseInt(value[this.key] ?? this.activeIndex);
-        // console.log(`:onSources ${index} === ${this.activeIndex}`);
         if(index === this.activeIndex) return;
         this.activeIndex = index;
         this.render();
@@ -1033,8 +1010,13 @@ class LapsList extends DataView {
         );
         const zone = models.ftp.powerToZone(powerLap).name;
 
-        const smo2Lap = validate([exists, isNumber], lap.saturated_hemoglobin_percent, 0);
-        const thbLap  = validate([exists, isNumber], lap.total_hemoglobin_conc, 0);
+        const thbLap = validate([exists, isNumber], lap.total_hemoglobin_conc, 0);
+        const smo2Lap = validate(
+            [exists, isNumber],
+            lap.saturated_hemoglobin_percent ?? lap.smo2 ?? 0,
+            0
+        );
+
         const coreTemperatureLap = validate(
             [exists, isNumber],
             lap.core_temperature,
@@ -1220,7 +1202,6 @@ class SwitchGroup extends HTMLElement {
             }
         });
     }
-    // overwrite the rest to augment behavior
     postInit() {
         this.prop = '';
     }
@@ -1355,7 +1336,7 @@ class NavigationStack extends HTMLElement {
         }
         if(action === 'settings:profile') {
             this.switch('profile', this.tabs.settings.children);
-            models.api.auth.loadTurnstile();
+            if(!isBackendDisabled()) { if(!isBackendDisabled()) { models.api.auth.loadTurnstile(); } }
             return;
         }
 
@@ -1373,10 +1354,6 @@ class NavigationStack extends HTMLElement {
         }
     }
     switch(target, elements) {
-        // prevent potential content flash
-        // by first removing and only after that adding .active
-        // if there is no target element this is not an error,
-        // it means all content should be 'non-active'
         for(let prop in elements) {
             if(!(target === prop)) {
                 elements[prop].$view.classList.remove('active');
@@ -1393,9 +1370,6 @@ class NavigationStack extends HTMLElement {
 customElements.define('navigation-stack', NavigationStack);
 
 
-// TODO:
-// - use data-<prop name> properties instead of attributes
-// - get them with this.dataset.<data name>
 class ViewAction extends HTMLElement {
     constructor() {
         super();
@@ -1418,7 +1392,6 @@ class ViewAction extends HTMLElement {
             if(stopPropagation) {
                 e.stopPropagation();
             }
-            // console.log(`action${topic}`, action, stopPropagation);
             xf.dispatch(`action${topic}`, action);
             this.postAction();
         }, this.signal);
@@ -1483,11 +1456,6 @@ class NavigationAction extends ViewAction {
         super.disconnectedCallback();
     }
     postAction() {
-        // this.siblings = this.parentElement.querySelectorAll('navigation-action');
-        // for(let sibling of this.siblings) {
-        //     sibling.classList.remove('active');
-        // }
-        // this.classList.add('active');
     }
 }
 
@@ -1501,12 +1469,8 @@ class OAuth extends HTMLElement {
     connectedCallback() {
         const self = this;
         this.abortController = new AbortController();
-        this.signal = { signal: self.abortController.signal };
-        this.services = {strava: false, intervals: false, trainingPeaks: false};
-
-        this.$stravaButton = self.querySelector('#strava--connect--button');
-        this.$intervalsButton = self.querySelector('#intervals--connect--button');
-        this.$tpButton = self.querySelector('#tp--connect--button');
+        this.signal = { signal: self.abortController.signal };this.services = { intervals: false };
+        this.$intervalsButton = self.querySelector('#intervals--connect--button');
 
         xf.sub('action:oauth', self.onAction.bind(this), this.signal);
         xf.sub('db:services', self.onServices.bind(this), this.signal);
@@ -1515,6 +1479,13 @@ class OAuth extends HTMLElement {
         this.abortController.abort();
     }
     onServices(value) {
+        /* NO_BACKEND_UI */
+        if (isBackendDisabled()) {
+            try {
+
+            } catch (e) {}
+        }
+
         this.services = value;
         this.render(this.services);
     }
@@ -1524,9 +1495,7 @@ class OAuth extends HTMLElement {
 
         let service = action.split(':')[1];
 
-        if(service === 'strava' ||
-           service === 'intervals' ||
-           service === 'trainingPeaks') {
+        if(service === 'intervals') {
 
             console.log(this.services[service]);
             if(this.services[service]) {
@@ -1538,21 +1507,20 @@ class OAuth extends HTMLElement {
         }
     }
     render(services) {
-        if(exists(this.$stravaButton)) {
-            this.$stravaButton.textContent = services.strava ? 'Disconnect' : 'Connect';
+        if (isBackendDisabled()) {
+
+            if (this.$tpButton) this.$tpButton.style.display = 'none';
+            if (this.$intervalsButton) this.$intervalsButton.style.display = 'none'; // Intervals via dev key
+            return;
         }
+
         if(exists(this.$intervalsButton)) {
             this.$intervalsButton.textContent = services.intervals ? 'Disconnect' : 'Connect';
-        }
-        if(exists(this.$tpButton)) {
-            this.$tpButton.textContent = services.trainingPeaks ? 'Disconnect' : 'Connect';
         }
     }
 }
 
 customElements.define('o-auth', OAuth);
-
-
 
 
 class ModalError extends HTMLElement {
@@ -1875,7 +1843,6 @@ class CompatibilityCheck extends HTMLElement {
     }
 }
 
-
 customElements.define('compatibility-check', CompatibilityCheck);
 
 class AccountBadge extends HTMLElement {
@@ -1908,6 +1875,56 @@ class AccountBadge extends HTMLElement {
 }
 
 customElements.define('account-badge', AccountBadge);
+
+
+
+// ── Backend Mode Toggle (Settings → Settings) ─────────────────────────
+class BackendModeToggle extends HTMLElement {
+    connectedCallback() {
+        this.abortController = new AbortController();
+        this.signal = { signal: this.abortController.signal };
+
+        this.innerHTML = `
+            <div class="settings-row" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border:1px solid #30363d;border-radius:8px;margin:8px 0;background:#161b22;">
+                <div>
+                    <div style="font-weight:600;">Auuki Backend (Cloud Sync)</div>
+                    <div style="font-size:12px;color:#8b949e;" data-backend-desc></div>
+                </div>
+                <button type="button" data-backend-btn style="padding:8px 14px;border-radius:6px;border:1px solid #30363d;background:#21262d;color:#e6edf3;font-weight:600;cursor:pointer;"></button>
+            </div>
+        `;
+
+        this.$btn = this.querySelector('[data-backend-btn]');
+        this.$desc = this.querySelector('[data-backend-desc]');
+
+        this.render();
+
+        this.$btn.addEventListener('pointerup', () => {
+            const nextDisabled = !isBackendDisabled();
+            setBackendDisabled(nextDisabled);
+            this.render();
+            console.log(':settings :backend :', nextDisabled ? 'DISABLED (Local / Dev)' : 'ENABLED (Cloud)');
+            setTimeout(() => window.location.reload(), 300);
+        }, this.signal);
+    }
+
+    render() {
+        const disabled = isBackendDisabled();
+        if (!this.$btn) return;
+        this.$btn.textContent = disabled ? 'OFF (Local / Dev)' : 'ON (Cloud)';
+        this.$btn.style.borderColor = disabled ? '#d97706' : '#238636';
+        this.$desc.textContent = disabled
+            ? 'api.auuki.com calls disabled. Profile shows Developer Mode (Intervals.icu API Key).'
+            : 'Cloud OAuth enabled (Auuki login, Intervals.icu via backend). Localhost may CORS.';
+    }
+
+    disconnectedCallback() {
+        this.abortController?.abort();
+    }
+}
+if (!customElements.get('backend-mode-toggle')) {
+    customElements.define('backend-mode-toggle', BackendModeToggle);
+}
 
 export {
     DataView,

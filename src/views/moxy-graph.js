@@ -14,10 +14,10 @@ class MoxyGraph extends HTMLElement {
             power: 'power',
         };
 
-        // Moxy defined ranges and color codes:
+        // SMO2 Sensor defined ranges and color codes:
         //
         // SmO2 range: 0 - 100,   step: 0.1, <30% - blue, 30%-70% - green, >70% red
-        // THb  range: 0 - 40.00, step: 0.01, 8.0 - 15.0, orange
+        // Thb  range: 0 - 40.00, step: 0.01, 8.0 - 15.0, orange
         //
         // We are going to use just green for SmO2, because we are going to add
         // HeartRate layer and it is going to be red and we don't want those to clash

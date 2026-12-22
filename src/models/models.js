@@ -555,7 +555,6 @@ class Activity extends Model {
     //             duration: Int,
     //             name: String,
     //             status: {
-    //                 strava: String,
     //                 intervals: String,
     //                 trainingPeaks: String,
     //             }
@@ -578,7 +577,7 @@ class Activity extends Model {
             timestamp: Date.now(),
             name,
             duration: db.elapsed ?? 0,
-            status: {strava: 'none', intervals: 'none', trainingPeaks: 'none'},
+            status: {intervals: 'none', trainingPeaks: 'none'},
         };
         const record = {
             id,
@@ -604,11 +603,10 @@ class Activity extends Model {
     async upload(service, id) {
         let record = await idb.get('activity', id);
 
-        if(service === 'strava' ||
-           service === 'intervals' ||
+        if(service === 'intervals' ||
            service === 'trainingPeaks') {
 
-            const res = await this.api[service].uploadWorkout(record);
+            const res = await (/* SAFE_UPLOAD_GUARD */ (this.api[service] && typeof this.api[service].uploadWorkout === 'function') ? this.api[service].uploadWorkout.bind(this.api[service]) : function(){ console.warn(':upload :service disabled:', service); return Promise.resolve(':fail'); })(record);
             record = await idb.get('activity', id);
             record.summary.status[service] = res.substring(1);
             await idb.put('activity', record);
@@ -644,12 +642,10 @@ class Activity extends Model {
     }
     async restore() {
         const records = await idb.getAll('activity') ?? [];
-
-        // migrate summary.status String to {strava: String, intervals: String}
         records.forEach((record) => {
             if(typeof record.summary.status === 'string') {
                 console.log(`:activity :migrating `, record.id);
-                record.summary.status = {strava: 'none', intervals: 'none'};
+                record.summary.status = {intervals: 'none'};
                 idb.put('activity', record);
             }
         });
@@ -750,7 +746,7 @@ class Workout extends Model {
         const name = this.fileName();
         const blob = fileHandler.toBlob(this.encode(db));
 
-        this.api.strava.uploadWorkout(blob);
+        console.warn(':upload :service disabled');
 
         return {
             name,
