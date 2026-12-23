@@ -9,7 +9,7 @@
 // SI reference (heme subunit, 16,114.5 g/mol):
 //   1 mmol/L = 1.61145 g/dL        | 1 µM = 0.00161145 g/dL
 //   10x scaled: 1 mmol/L -> 16.1145 | 1 µM -> 0.0161145 (100 µM -> 1.61145)
-// Note: ~66 µM * 0.161145 ≈ 10.64 is an empirical/UI scale, not SI g/dL.
+
 
 const THB_FACTOR = 0.161145;
 
