@@ -11,7 +11,7 @@
 //   10x scaled: 1 mmol/L -> 16.1145 | 1 µM -> 0.0161145 (100 µM -> 1.61145)
 
 
-const THB_FACTOR = 0.1; //0.161145;
+const THB_FACTOR = 0.161145;
 
 function decode(dataview) {
     if (!dataview || dataview.byteLength < 16) return {};
